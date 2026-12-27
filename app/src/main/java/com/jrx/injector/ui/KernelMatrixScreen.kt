@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
@@ -42,7 +43,6 @@ fun KernelMatrixScreen(onBack: () -> Unit = {}) {
     var running by remember { mutableStateOf(false) }
     var timestamp by remember { mutableStateOf(currentTimestamp()) }
 
-    // Binary rain animation
     val infiniteTransition = rememberInfiniteTransition(label = "rain")
     val rainOffset by infiniteTransition.animateFloat(
         initialValue = 0f,
@@ -60,7 +60,6 @@ fun KernelMatrixScreen(onBack: () -> Unit = {}) {
             .background(JrxBg)
             .verticalScroll(rememberScrollState())
     ) {
-        // Top header with logo strip
         Row(
             Modifier
                 .fillMaxWidth()
@@ -87,7 +86,6 @@ fun KernelMatrixScreen(onBack: () -> Unit = {}) {
 
         Spacer(Modifier.height(10.dp))
 
-        // Back + Title
         Row(
             Modifier.padding(horizontal = 20.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -103,7 +101,6 @@ fun KernelMatrixScreen(onBack: () -> Unit = {}) {
 
         Spacer(Modifier.height(16.dp))
 
-        // Binary rain matrix box
         Box(
             Modifier
                 .fillMaxWidth()
@@ -112,11 +109,9 @@ fun KernelMatrixScreen(onBack: () -> Unit = {}) {
                 .background(Color(0xFF050A05), RoundedCornerShape(14.dp))
                 .border(1.dp, Color(0xFF1A3A1A), RoundedCornerShape(14.dp))
         ) {
-            // Binary rain background
             Canvas(Modifier.fillMaxSize()) {
                 drawBinaryRain(rainOffset)
             }
-            // Center overlay
             Column(
                 Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.Center,
@@ -139,7 +134,6 @@ fun KernelMatrixScreen(onBack: () -> Unit = {}) {
 
         Spacer(Modifier.height(18.dp))
 
-        // Log terminal box
         Column(
             Modifier
                 .fillMaxWidth()
@@ -149,17 +143,35 @@ fun KernelMatrixScreen(onBack: () -> Unit = {}) {
                 .padding(16.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(">_", color = JrxRed, fontSize = 14.sp, fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace)
+                Text(
+                    ">_",
+                    color = JrxRed,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Black,
+                    fontFamily = FontFamily.Monospace
+                )
                 Spacer(Modifier.width(12.dp))
-                Text("KERNEL / ASSEMBLY LOGS", color = JrxRed, fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
+                Text(
+                    "KERNEL / ASSEMBLY LOGS",
+                    color = JrxRed,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.Monospace,
+                    modifier = Modifier.weight(1f)
+                )
                 Text(timestamp, color = JrxMuted, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
             }
             Spacer(Modifier.height(12.dp))
-            Divider(color = Color(0xFF2A0606))
+            HorizontalDivider(color = Color(0xFF2A0606))
             Spacer(Modifier.height(10.dp))
 
             if (logs.isEmpty()) {
-                Text("Awaiting patch execution...", color = JrxMuted, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                Text(
+                    "Awaiting patch execution...",
+                    color = JrxMuted,
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily.Monospace
+                )
             } else {
                 logs.forEach { line ->
                     Row(Modifier.padding(vertical = 5.dp), verticalAlignment = Alignment.Top) {
@@ -172,10 +184,23 @@ fun KernelMatrixScreen(onBack: () -> Unit = {}) {
                         Spacer(Modifier.width(8.dp))
                         Text(
                             buildAnnotatedString {
-                                withStyle(SpanStyle(color = JrxRed, fontFamily = FontFamily.Monospace, fontSize = 11.sp, fontWeight = FontWeight.Bold)) {
+                                withStyle(
+                                    SpanStyle(
+                                        color = JrxRed,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                ) {
                                     append(line.hex)
                                 }
-                                withStyle(SpanStyle(color = JrxText, fontFamily = FontFamily.Monospace, fontSize = 11.sp)) {
+                                withStyle(
+                                    SpanStyle(
+                                        color = JrxText,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontSize = 11.sp
+                                    )
+                                ) {
                                     append("  ${line.tag} ${line.message}")
                                 }
                             },
@@ -198,7 +223,6 @@ fun KernelMatrixScreen(onBack: () -> Unit = {}) {
 
         Spacer(Modifier.height(18.dp))
 
-        // Bottom status
         Row(
             Modifier
                 .fillMaxWidth()
@@ -208,7 +232,10 @@ fun KernelMatrixScreen(onBack: () -> Unit = {}) {
             Box(
                 Modifier
                     .size(10.dp)
-                    .background(if (patched) Color(0xFF1ADB4B) else JrxRed, RoundedCornerShape(5.dp))
+                    .background(
+                        if (patched) Color(0xFF1ADB4B) else JrxRed,
+                        RoundedCornerShape(5.dp)
+                    )
             )
             Spacer(Modifier.width(10.dp))
             Column {
@@ -222,7 +249,6 @@ fun KernelMatrixScreen(onBack: () -> Unit = {}) {
             }
         }
 
-        // Execute button
         if (!patched) {
             Spacer(Modifier.height(10.dp))
             Button(
@@ -246,7 +272,10 @@ fun KernelMatrixScreen(onBack: () -> Unit = {}) {
                     .padding(horizontal = 20.dp)
                     .height(54.dp),
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = JrxRed, disabledContainerColor = Color(0xFF3A0808)),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = JrxRed,
+                    disabledContainerColor = Color(0xFF3A0808)
+                ),
                 enabled = !running
             ) {
                 Text(
@@ -272,22 +301,18 @@ private fun DrawScope.drawBinaryRain(offset: Float) {
     val rows = 14
     val charW = size.width / columns
     val charH = size.height / rows
-    val random = java.util.Random(42)
+    val random = Random(42)
 
     for (c in 0 until columns) {
         val colOffset = (offset + random.nextFloat()) % 1f
         for (r in 0 until rows) {
             val y = ((r + colOffset * rows) % rows) * charH
-            val digit = if (random.nextBoolean()) "1" else "0"
-            val alpha = (0.25f + random.nextFloat() * 0.45f)
-            drawContext.canvas.nativeCanvas.apply {
-                // Simple text draw would go here; using colored rects as binary visual fallback
-                drawRect(
-                    color = Color(0xFF1ADB4B).copy(alpha = alpha * 0.15f),
-                    topLeft = Offset(c * charW + charW * 0.3f, y),
-                    size = androidx.compose.ui.geometry.Size(charW * 0.4f, charH * 0.3f)
-                )
-            }
+            val alpha = 0.25f + random.nextFloat() * 0.45f
+            drawRect(
+                color = Color(0xFF1ADB4B).copy(alpha = alpha * 0.15f),
+                topLeft = Offset(c * charW + charW * 0.3f, y),
+                size = Size(charW * 0.4f, charH * 0.3f)
+            )
         }
     }
 }
