@@ -27,6 +27,23 @@ jobs:
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
         shell: bash
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+          cache-read-only: false
+
+      - name: Generate Gradle wrapper if missing
+        run: |
+          if [ ! -f gradlew ]; then
+            echo "gradlew missing — generating wrapper"
+            gradle wrapper --gradle-version 8.7 --distribution-type bin
+          else
+            echo "gradlew already present"
+          fi
+          chmod +x gradlew
+        shell: bash
+
       - name: Randomize package ID
         run: |
           SUFFIX=$(head -c 4 /dev/urandom | od -An -tx1 | tr -d ' \n')
@@ -42,9 +59,6 @@ jobs:
               -keypass "${{ secrets.JRX_KEY_PASS || 'jrx-default-pass' }}" \
               -dname "CN=JRX, OU=Injector, O=JRX, L=Unknown, S=Unknown, C=ID"
           fi
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew || true
 
       - name: Build Release APK
         run: ./gradlew assembleRelease --no-daemon
