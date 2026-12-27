@@ -19,10 +19,11 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("../../jrx-release.jks")
-            storePassword = System.getenv("JRX_STORE_PASS") ?: ""
+            val ks = rootProject.file("jrx-release.jks")
+            storeFile = ks
+            storePassword = System.getenv("JRX_STORE_PASS") ?: "jrx-default-pass"
             keyAlias = "jrx"
-            keyPassword = System.getenv("JRX_KEY_PASS") ?: ""
+            keyPassword = System.getenv("JRX_KEY_PASS") ?: "jrx-default-pass"
         }
     }
 
@@ -30,11 +31,15 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             signingConfig = signingConfigs.getByName("release")
         }
         debug {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 
@@ -42,13 +47,17 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
     buildFeatures {
         compose = true
         aidl = true
         buildConfig = true
     }
-    composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
+    composeOptions {
+        kotlinCompilerExtensionVersion = "1.5.14"
+    }
 }
 
 dependencies {
