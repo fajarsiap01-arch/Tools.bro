@@ -4,7 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,10 +22,17 @@ import com.jrx.injector.core.TouchInjector
 import com.jrx.injector.ui.theme.*
 
 @Composable
-fun DisplayScreen() {
+fun DisplayScreen(onBack: () -> Unit = {}) {
     Column(Modifier.fillMaxSize().background(JrxBg).padding(20.dp)) {
-        Text("← Display", color = JrxText, fontSize = 24.sp, fontWeight = FontWeight.Black)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null, tint = JrxText) }
+            Column {
+                Text("Display", color = JrxText, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                Text("Custom Resolution & DPI", color = JrxMuted, fontSize = 11.sp)
+            }
+        }
         Spacer(Modifier.height(16.dp))
+
         Text("Preset Resolusi", color = JrxText, fontWeight = FontWeight.Bold)
         Text("Pantofi resolusi stabil dan ringan", color = JrxMuted, fontSize = 11.sp)
         Spacer(Modifier.height(10.dp))
@@ -78,11 +89,16 @@ private fun OBox(value: String, unit: String, mod: Modifier) {
 }
 
 @Composable
-fun TouchConfigScreen() {
-    val ctx = LocalContext.current
+fun TouchConfigScreen(onBack: () -> Unit = {}) {
     val items = listOf("Tracking", "Sensi High", "Anti Delay", "Flicking Pro", "Drag Precision")
     Column(Modifier.fillMaxSize().background(JrxBg).padding(20.dp)) {
-        Text("← Touch Config", color = JrxText, fontSize = 24.sp, fontWeight = FontWeight.Black)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null, tint = JrxText) }
+            Column {
+                Text("Touch Config", color = JrxText, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                Text("Konfigurasi sensitivitas sentuh optimal", color = JrxMuted, fontSize = 11.sp)
+            }
+        }
         Spacer(Modifier.height(16.dp))
         items.forEach {
             Row(
@@ -104,46 +120,20 @@ fun TouchConfigScreen() {
 }
 
 @Composable
-fun KernelMatrixScreen() {
-    var progress by remember { mutableStateOf(0) }
-    Column(
-        Modifier.fillMaxSize().background(JrxBg).padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text("← Kernel Matrix", color = JrxText, fontSize = 24.sp, fontWeight = FontWeight.Black, modifier = Modifier.align(Alignment.Start))
-        Text("Kernel Binary Assembly Patching Engine", color = JrxMuted, fontSize = 11.sp, modifier = Modifier.align(Alignment.Start))
-        Spacer(Modifier.height(24.dp))
-        Box(
-            Modifier.fillMaxWidth().height(180.dp)
-                .background(Color(0xFF061006), RoundedCornerShape(14.dp))
-                .border(1.dp, JrxCardEdge, RoundedCornerShape(14.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("$progress%", color = JrxGreen, fontSize = 40.sp, fontWeight = FontWeight.Black)
-                Text("READY TO PATCH", color = JrxGreen.copy(alpha = 0.7f), fontSize = 12.sp)
-            }
-        }
-        Spacer(Modifier.height(20.dp))
-        Button(
-            onClick = { progress = (progress + 25).coerceAtMost(100) },
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = JrxRed),
-            modifier = Modifier.fillMaxWidth().height(52.dp)
-        ) { Text("</> EXECUTE PATCH", color = Color.White, fontWeight = FontWeight.Bold) }
-    }
-}
-
-@Composable
-fun SystemCleanScreen() {
+fun SystemCleanScreen(onBack: () -> Unit = {}) {
     val ctx = LocalContext.current
     var progress by remember { mutableStateOf(0) }
     Column(
         Modifier.fillMaxSize().background(JrxBg).padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("← System Clean", color = JrxText, fontSize = 24.sp, fontWeight = FontWeight.Black, modifier = Modifier.align(Alignment.Start))
-        Text("System Cache & Temporary File Cleaner", color = JrxMuted, fontSize = 11.sp, modifier = Modifier.align(Alignment.Start))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null, tint = JrxText) }
+            Column {
+                Text("System Clean", color = JrxText, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                Text("System Cache & Temporary File Cleaner", color = JrxMuted, fontSize = 11.sp)
+            }
+        }
         Spacer(Modifier.height(40.dp))
         Box(
             Modifier.size(160.dp).border(6.dp, JrxCardEdge, RoundedCornerShape(80.dp)),
