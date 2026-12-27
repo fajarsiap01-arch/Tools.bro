@@ -49,9 +49,12 @@ object TouchInjector {
             val t0 = SystemClock.uptimeMillis() + (0..jitterMs).random()
             val down = MotionEvent.obtain(t0, t0, MotionEvent.ACTION_DOWN, x, y, 0)
             val up = MotionEvent.obtain(t0, t0 + durationMs, MotionEvent.ACTION_UP, x, y, 0)
-            down.source = sourceFlag; up.source = sourceFlag
-            m.invoke(im, down, 0); m.invoke(im, up, 0)
-            down.recycle(); up.recycle()
+            down.source = sourceFlag
+            up.source = sourceFlag
+            m.invoke(im, down, 0)
+            m.invoke(im, up, 0)
+            down.recycle()
+            up.recycle()
             true
         } catch (_: Exception) { false }
     }
@@ -63,17 +66,22 @@ object TouchInjector {
             val t0 = SystemClock.uptimeMillis() + (0..jitterMs).random()
             val down = MotionEvent.obtain(t0, t0, MotionEvent.ACTION_DOWN, x1, y1, 0)
             down.source = sourceFlag
-            m.invoke(im, down, 0); down.recycle()
+            m.invoke(im, down, 0)
+            down.recycle()
             for (i in 1..steps) {
                 val f = i.toFloat() / steps
-                val ev = MotionEvent.obtain(t0, t0 + i * 8L, MotionEvent.ACTION_MOVE,
-                    x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, 0)
+                val ev = MotionEvent.obtain(
+                    t0, t0 + i * 8L, MotionEvent.ACTION_MOVE,
+                    x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, 0
+                )
                 ev.source = sourceFlag
-                m.invoke(im, ev, 0); ev.recycle()
+                m.invoke(im, ev, 0)
+                ev.recycle()
             }
             val up = MotionEvent.obtain(t0, t0 + steps * 8L + 10, MotionEvent.ACTION_UP, x2, y2, 0)
             up.source = sourceFlag
-            m.invoke(im, up, 0); up.recycle()
+            m.invoke(im, up, 0)
+            up.recycle()
             true
         } catch (_: Exception) { false }
     }
@@ -82,15 +90,15 @@ object TouchInjector {
         val jitter = Random.nextLong(0, jitterMs + 1)
         val xi = (x + Random.nextInt(-2, 3)).toInt()
         val yi = (y + Random.nextInt(-2, 3)).toInt()
-        val cmd = "usleep $((jitter * 1000)) 2>/dev/null; input tap $xi $yi"
+        val cmd = "usleep ${jitter * 1000} 2>/dev/null; input tap $xi $yi"
         return PrivilegeBridge.shell(cmd).isNotEmpty()
     }
 
     private fun rootSwipe(x1: Float, y1: Float, x2: Float, y2: Float, steps: Int, jitterMs: Long): Boolean {
         val jitter = Random.nextLong(0, jitterMs + 1)
         val duration = (steps * 8L + Random.nextLong(10, 40)).coerceIn(50, 400)
-        val cmd = "usleep $((jitter * 1000)) 2>/dev/null; " +
-                  "input swipe ${x1.toInt()} ${y1.toInt()} ${x2.toInt()} ${y2.toInt()} $duration"
+        val cmd = "usleep ${jitter * 1000} 2>/dev/null; " +
+            "input swipe ${x1.toInt()} ${y1.toInt()} ${x2.toInt()} ${y2.toInt()} $duration"
         return PrivilegeBridge.shell(cmd).isNotEmpty()
     }
 }
