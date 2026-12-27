@@ -50,15 +50,18 @@ jobs:
           echo "JRX_APP_ID=com.jrx.$SUFFIX" >> $GITHUB_ENV
           echo "Package ID: com.jrx.$SUFFIX"
 
-      - name: Generate fallback keystore
+      - name: Generate keystore
         run: |
-          if [ ! -f jrx-release.jks ]; then
-            keytool -genkeypair -v -keystore jrx-release.jks \
-              -alias jrx -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass "${{ secrets.JRX_STORE_PASS || 'jrx-default-pass' }}" \
-              -keypass "${{ secrets.JRX_KEY_PASS || 'jrx-default-pass' }}" \
-              -dname "CN=JRX, OU=Injector, O=JRX, L=Unknown, S=Unknown, C=ID"
-          fi
+          KEYSTORE_PATH="$GITHUB_WORKSPACE/jrx-release.jks"
+          echo "Keystore target: $KEYSTORE_PATH"
+          rm -f "$KEYSTORE_PATH"
+          keytool -genkeypair -v -keystore "$KEYSTORE_PATH" \
+            -alias jrx -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "${{ secrets.JRX_STORE_PASS || 'jrx-default-pass' }}" \
+            -keypass "${{ secrets.JRX_KEY_PASS || 'jrx-default-pass' }}" \
+            -dname "CN=JRX, OU=Injector, O=JRX, L=Unknown, S=Unknown, C=ID"
+          ls -la "$KEYSTORE_PATH"
+        shell: bash
 
       - name: Build Release APK
         run: ./gradlew assembleRelease --no-daemon
