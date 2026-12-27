@@ -1,4 +1,4 @@
-lpackage com.jrx.injector.core
+package com.jrx.injector.core
 
 import android.content.Context
 import kotlin.math.cos
