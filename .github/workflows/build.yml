@@ -1,0 +1,81 @@
+name: Build JRX TOOLS APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK
+        run: |
+          set -e
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> $GITHUB_ENV
+          echo "$SDK_ROOT/platform-tools" >> $GITHUB_PATH
+          echo "$SDK_ROOT/cmdline-tools/latest/bin" >> $GITHUB_PATH
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
+        shell: bash
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+          cache-read-only: false
+
+      - name: Ensure Gradle wrapper
+        run: |
+          if [ ! -f gradlew ]; then
+            gradle wrapper --gradle-version 8.7 --distribution-type bin
+          fi
+          chmod +x gradlew
+        shell: bash
+
+      - name: Randomize package ID
+        run: |
+          RAND=$(head -c 4 /dev/urandom | od -An -tx1 | tr -d ' \n')
+          LETTER=$(printf "\\$(printf '%03o' $(( (RANDOM % 26) + 97 )))")
+          PKG="com.jrx.${LETTER}${RAND}"
+          echo "JRX_APP_ID=$PKG" >> $GITHUB_ENV
+          echo "Package ID: $PKG"
+        shell: bash
+
+      - name: Generate keystore
+        run: |
+          KEYSTORE_PATH="$GITHUB_WORKSPACE/jrx-release.jks"
+          rm -f "$KEYSTORE_PATH"
+          keytool -genkeypair -v -keystore "$KEYSTORE_PATH" \
+            -alias jrx -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "${{ secrets.JRX_STORE_PASS || 'jrx-default-pass' }}" \
+            -keypass "${{ secrets.JRX_KEY_PASS || 'jrx-default-pass' }}" \
+            -dname "CN=JRX, OU=Tools, O=JRX, L=Unknown, S=Unknown, C=ID"
+          ls -la "$KEYSTORE_PATH"
+        shell: bash
+
+      - name: Build Release APK
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+        env:
+          JRX_APP_ID: ${{ env.JRX_APP_ID }}
+          JRX_STORE_PASS: ${{ secrets.JRX_STORE_PASS || 'jrx-default-pass' }}
+          JRX_KEY_PASS: ${{ secrets.JRX_KEY_PASS || 'jrx-default-pass' }}
+
+      - name: Upload APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: JRX-Tools-v4.0
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
