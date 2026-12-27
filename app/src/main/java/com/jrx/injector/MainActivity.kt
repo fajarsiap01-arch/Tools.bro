@@ -11,9 +11,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.jrx.injector.core.*
+import com.jrx.injector.core.HeadlockModule
+import com.jrx.injector.core.MinecraftAngleModule
+import com.jrx.injector.core.PrivilegeBridge
+import com.jrx.injector.core.StealthBypass
 import com.jrx.injector.overlay.FloatingOverlayService
-import com.jrx.injector.ui.*
+import com.jrx.injector.ui.ActivationScreen
+import com.jrx.injector.ui.DisplayScreen
+import com.jrx.injector.ui.HomeScreen
+import com.jrx.injector.ui.KernelMatrixScreen
+import com.jrx.injector.ui.SystemCleanScreen
+import com.jrx.injector.ui.TouchConfigScreen
+import com.jrx.injector.ui.TweaksScreen
 import com.jrx.injector.ui.theme.JrxTheme
 
 class MainActivity : ComponentActivity() {
@@ -39,27 +48,45 @@ class MainActivity : ComponentActivity() {
                 NavHost(nav, startDestination = "activate") {
                     composable("activate") {
                         ActivationScreen(onDone = {
-                            nav.navigate("home") { popUpTo("activate") { inclusive = true } }
+                            nav.navigate("home") {
+                                popUpTo("activate") { inclusive = true }
+                            }
                         })
                     }
                     composable("home") {
                         HomeScreen(
-                            onOpen = { nav.navigate(it) },
+                            onOpen = { route -> nav.navigate(route) },
                             onLaunch = {
-                                val i = Intent(this@MainActivity, FloatingOverlayService::class.java)
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(i)
-                                else startService(i)
+                                val i = Intent(
+                                    this@MainActivity,
+                                    FloatingOverlayService::class.java
+                                )
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                    startForegroundService(i)
+                                } else {
+                                    startService(i)
+                                }
                                 HeadlockModule.enable(this@MainActivity)
                                 MinecraftAngleModule.enable(this@MainActivity)
                                 StealthBypass.enable(this@MainActivity)
                             }
                         )
                     }
-                    composable("tweaks") { TweaksScreen(onBack = { nav.popBackStack() }) }
-                    composable("display") { DisplayScreen() }
-                    composable("touch") { TouchConfigScreen() }
-                    composable("kernel") { KernelMatrixScreen(onBack = { nav.popBackStack() }) }
-                    composable("clean") { SystemCleanScreen() }
+                    composable("tweaks") {
+                        TweaksScreen(onBack = { nav.popBackStack() })
+                    }
+                    composable("display") {
+                        DisplayScreen(onBack = { nav.popBackStack() })
+                    }
+                    composable("touch") {
+                        TouchConfigScreen(onBack = { nav.popBackStack() })
+                    }
+                    composable("kernel") {
+                        KernelMatrixScreen(onBack = { nav.popBackStack() })
+                    }
+                    composable("clean") {
+                        SystemCleanScreen(onBack = { nav.popBackStack() })
+                    }
                 }
             }
         }
