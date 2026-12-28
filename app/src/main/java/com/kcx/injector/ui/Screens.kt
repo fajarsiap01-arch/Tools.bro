@@ -9,7 +9,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.StopCircle
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -102,8 +108,10 @@ fun LicenseScreen(key: String, onKey: (String) -> Unit, error: String, onSubmit:
             placeholder = { Text("KCX-XXXX-XXXX", color = Muted) },
             visualTransformation = PasswordVisualTransformation(),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Accent, unfocusedBorderColor = CardHi,
-                focusedTextColor = Txt, unfocusedTextColor = Txt
+                focusedBorderColor = Accent,
+                unfocusedBorderColor = CardHi,
+                focusedTextColor = Txt,
+                unfocusedTextColor = Txt
             ),
             singleLine = true
         )
@@ -148,10 +156,17 @@ fun BottomBar(
 fun NavBtn(label: String, icon: ImageVector, active: Boolean, onClick: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onClick() }
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .clickable { onClick() }
             .padding(horizontal = 6.dp, vertical = 6.dp)
     ) {
-        Icon(icon, contentDescription = label, tint = if (active) Accent else Muted, modifier = Modifier.size(20.dp))
+        Icon(
+            icon,
+            contentDescription = label,
+            tint = if (active) Accent else Muted,
+            modifier = Modifier.size(20.dp)
+        )
         Text(label, color = if (active) Accent else Muted, fontSize = 10.sp)
     }
 }
@@ -170,23 +185,38 @@ fun Header(title: String, sub: String = "System Injector") {
                 Text(sub, color = Muted, fontSize = 11.sp)
             }
             Spacer(Modifier.weight(1f))
-            Text("D3 CHECK BY PUTZI", color = Accent, fontSize = 9.sp,
-                modifier = Modifier.border(1.dp, Accent, RoundedCornerShape(4.dp)).padding(4.dp))
+            Text(
+                "D3 CHECK BY PUTZI",
+                color = Accent,
+                fontSize = 9.sp,
+                modifier = Modifier
+                    .border(1.dp, Accent, RoundedCornerShape(4.dp))
+                    .padding(4.dp)
+            )
         }
     }
 }
 
 @Composable
 fun SectionLabel(t: String) {
-    Text(t, color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Medium,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+    Text(
+        t,
+        color = Muted,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Medium,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+    )
 }
 
 @Composable
 fun RedRow(title: String, sub: String = "Selected", onClick: () -> Unit = {}) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp)
-            .clip(RoundedCornerShape(12.dp)).background(Accent).clickable { onClick() }
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 5.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(Accent)
+            .clickable { onClick() }
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -202,9 +232,13 @@ fun RedRow(title: String, sub: String = "Selected", onClick: () -> Unit = {}) {
 @Composable
 fun OutlineRow(title: String, sub: String, onClick: () -> Unit = {}) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp)
-            .clip(RoundedCornerShape(12.dp)).background(Card)
-            .border(1.dp, CardHi, RoundedCornerShape(12.dp)).clickable { onClick() }
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 5.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(Card)
+            .border(1.dp, CardHi, RoundedCornerShape(12.dp))
+            .clickable { onClick() }
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -225,8 +259,10 @@ fun HomeScreen(onNav: (Screen) -> Unit, onLaunch: () -> Unit) {
         OutlineRow("Versi Aplikasi", "V2.0.0")
         SectionLabel("MODULES")
         RedRow("Tweaks", "Performance mode") { onNav(Screen.Tweaks) }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+        ) {
             Box(Modifier.weight(1f)) { RedRow("Display", "Custom resolution") { onNav(Screen.Display) } }
             Box(Modifier.weight(1f)) { RedRow("Touch", "Aim + drag") { onNav(Screen.Touch) } }
         }
@@ -251,17 +287,30 @@ fun HomeScreen(onNav: (Screen) -> Unit, onLaunch: () -> Unit) {
 fun KernelMatrixScreen() {
     var pct by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
-        while (pct < 1f) { kotlinx.coroutines.delay(40); pct = (pct + 0.02f).coerceAtMost(1f) }
+        while (pct < 1f) {
+            kotlinx.coroutines.delay(40)
+            pct = (pct + 0.02f).coerceAtMost(1f)
+        }
     }
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Header("Kernel Matrix", "Kernel Binary Assembly Patching Engine")
         Box(
-            modifier = Modifier.fillMaxWidth().padding(16.dp).height(180.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+                .height(180.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .background(Color(0xFF061206))
                 .border(1.dp, Color(0xFF1A3A1A), RoundedCornerShape(12.dp)),
             contentAlignment = Alignment.Center
-        ) { Text("${(pct * 100).toInt()}%", color = Green, fontWeight = FontWeight.Black, fontSize = 42.sp) }
+        ) {
+            Text(
+                "${(pct * 100).toInt()}%",
+                color = Green,
+                fontWeight = FontWeight.Black,
+                fontSize = 42.sp
+            )
+        }
         SectionLabel("KERNEL ASSEMBLY PATCHED")
         OutlineRow("Anti-Cheat Driver Bypass", "Hook ready")
         OutlineRow("Garena Integrity Bypass", "Hook ready")
@@ -315,37 +364,74 @@ fun DisplayScreen() {
         OutlineRow("R2", "Samsung FHD+") { w = "1440"; h = "3200"; dpi = "560" }
         OutlineRow("R3", "Low-res performance") { w = "720"; h = "1600"; dpi = "320" }
         SectionLabel("KUSTOM RESOLUSI")
-        Row(modifier = Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(w, { w = it }, modifier = Modifier.weight(1f), singleLine = true,
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OutlinedTextField(
+                w, { w = it },
+                modifier = Modifier.weight(1f),
+                singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Accent, unfocusedBorderColor = CardHi,
-                    focusedTextColor = Txt, unfocusedTextColor = Txt))
+                    focusedBorderColor = Accent,
+                    unfocusedBorderColor = CardHi,
+                    focusedTextColor = Txt,
+                    unfocusedTextColor = Txt
+                )
+            )
             Text(" X ", color = Txt)
-            OutlinedTextField(h, { h = it }, modifier = Modifier.weight(1f), singleLine = true,
+            OutlinedTextField(
+                h, { h = it },
+                modifier = Modifier.weight(1f),
+                singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Accent, unfocusedBorderColor = CardHi,
-                    focusedTextColor = Txt, unfocusedTextColor = Txt))
+                    focusedBorderColor = Accent,
+                    unfocusedBorderColor = CardHi,
+                    focusedTextColor = Txt,
+                    unfocusedTextColor = Txt
+                )
+            )
         }
         Spacer(Modifier.height(8.dp))
-        Button(onClick = {
-            val r = DisplayApplier.apply(w.toIntOrNull() ?: 1080, h.toIntOrNull() ?: 2400, dpi.toIntOrNull() ?: 393)
-            status = if (r.code == 0) "Applied ${w}x${h} @${dpi}dpi" else "Need root/Shizuku (${r.err})"
-        }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Accent)) { Text("Terapkan") }
+        Button(
+            onClick = {
+                val r = DisplayApplier.apply(
+                    w.toIntOrNull() ?: 1080,
+                    h.toIntOrNull() ?: 2400,
+                    dpi.toIntOrNull() ?: 393
+                )
+                status = if (r.code == 0) "Applied ${w}x${h} @${dpi}dpi" else "Need root/Shizuku (${r.err})"
+            },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Accent)
+        ) { Text("Terapkan") }
         SectionLabel("KUSTOM LEBAR-TINGGI")
-        Row(modifier = Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text("DPI", color = Txt, modifier = Modifier.padding(end = 8.dp))
-            OutlinedTextField(dpi, { dpi = it }, modifier = Modifier.weight(1f), singleLine = true,
+            OutlinedTextField(
+                dpi, { dpi = it },
+                modifier = Modifier.weight(1f),
+                singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Accent, unfocusedBorderColor = CardHi,
-                    focusedTextColor = Txt, unfocusedTextColor = Txt))
+                    focusedBorderColor = Accent,
+                    unfocusedBorderColor = CardHi,
+                    focusedTextColor = Txt,
+                    unfocusedTextColor = Txt
+                )
+            )
         }
         Spacer(Modifier.height(8.dp))
-        Button(onClick = {
-            val r = DisplayApplier.reset()
-            status = if (r.code == 0) "Reset OK" else "Reset failed"
-        }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = CardHi)) { Text("Reset") }
+        Button(
+            onClick = {
+                val r = DisplayApplier.reset()
+                status = if (r.code == 0) "Reset OK" else "Reset failed"
+            },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = CardHi)
+        ) { Text("Reset") }
         if (status.isNotEmpty()) {
             Text(status, color = Accent, fontSize = 12.sp, modifier = Modifier.padding(16.dp))
         }
@@ -364,7 +450,9 @@ fun TweaksScreen() {
         RedRow("Smart Tracking", "tap to apply") { TweaksApplier.applySmartTracking() }
         SectionLabel("N-CORE AI")
         OutlineRow("N-Core AI", "Neural auto config") {
-            TweaksApplier.applyPerformance(); TweaksApplier.applyBoost(); TweaksApplier.applySmartTracking()
+            TweaksApplier.applyPerformance()
+            TweaksApplier.applyBoost()
+            TweaksApplier.applySmartTracking()
         }
     }
 }
@@ -384,8 +472,11 @@ fun ProfileScreen(onLogout: () -> Unit) {
         SectionLabel("WEBSITE OFFICIAL STORE")
         OutlineRow("Website Official Store", "privy.top")
         Spacer(Modifier.height(12.dp))
-        Button(onClick = onLogout, modifier = Modifier.fillMaxWidth().padding(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = CardHi)) { Text("Logout", color = Txt) }
+        Button(
+            onClick = onLogout,
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = CardHi)
+        ) { Text("Logout", color = Txt) }
     }
 }
 
@@ -401,9 +492,11 @@ fun ServerScreen() {
         OutlineRow("Aktivasi via Wireless Debug", if (probe["adb"] == true) "ONLINE" else "OFFLINE")
         OutlineRow("SELinux Status", if (probe["selinux"] == true) "Permissive" else "Enforcing")
         Spacer(Modifier.height(8.dp))
-        Button(onClick = { probe = ServerProbe.probe() },
+        Button(
+            onClick = { probe = ServerProbe.probe() },
             modifier = Modifier.fillMaxWidth().padding(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Accent)) { Text("Re-probe") }
+            colors = ButtonDefaults.buttonColors(containerColor = Accent)
+        ) { Text("Re-probe") }
     }
 }
 
@@ -428,4 +521,11 @@ fun FpsScreen() {
         OutlineRow("Battery", "—")
         OutlineRow("CPU", "—")
         OutlineRow("FPS", fps.toString())
-        Spacer(Modifier.height(8.dp
+        Spacer(Modifier.height(8.dp))
+        Button(
+            onClick = { FpsMonitor.start() },
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Accent)
+        ) { Text("Start FPS monitor") }
+    }
+}
