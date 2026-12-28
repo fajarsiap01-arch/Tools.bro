@@ -1,0 +1,2 @@
+-keep class com.kcx.injector.** { *; }
+-keepattributes *Annotation*
