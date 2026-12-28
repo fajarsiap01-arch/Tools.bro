@@ -1,0 +1,52 @@
+name: Build KCX APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Download frida-server
+        run: |
+          FRIDA_VER="16.7.19"
+          curl -L -o /tmp/fs.xz "https://github.com/frida/frida/releases/download/${FRIDA_VER}/frida-server-${FRIDA_VER}-android-arm64.xz"
+          xz -d /tmp/fs.xz
+          mv /tmp/fs app/src/main/assets/frida-server
+          chmod +x app/src/main/assets/frida-server
+
+      - name: Grant gradlew
+        run: chmod +x ./gradlew
+
+      - name: Build Release APK
+        run: ./gradlew :app:assembleRelease --no-daemon
+
+      - name: Package source ZIP
+        run: |
+          zip -r kcx-v2.0.0-final.zip . \
+            -x "./.git/*" -x "./.gradle/*" -x "./app/build/*" -x "./build/*"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: kcx-apk
+          path: app/build/outputs/apk/release/*.apk
+
+      - name: Upload source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: kcx-source-zip
+          path: kcx-v2.0.0-final.zip
